@@ -89,3 +89,5 @@ body.reading main{height:calc(100dvh - 98px - env(safe-area-inset-bottom))}body.
 .col{display:flex;flex-direction:column;gap:8px}.fold{margin:10px 0}.fold summary,.card summary{cursor:pointer;font-weight:600}
 #act{min-height:46px;padding:3px}#act .taf{position:fixed;z-index:6;inset-inline:10px;bottom:130px;max-height:38dvh;overflow:auto;background:var(--card);border:2px solid #b89245;border-radius:18px;padding:12px;box-shadow:0 8px 30px #0006}
 .turn{min-height:46px}.reading .text{padding:0}.reading .leaf{padding:6px 14px}
+.hc,.badges .card,.idx a,.ayah{content-visibility:auto;contain-intrinsic-size:auto 110px}
+.dark #nextbar{background:#7a6128;color:#fff6dc}.dark #theme2{color:#f6e8c3}

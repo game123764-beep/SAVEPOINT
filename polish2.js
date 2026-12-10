@@ -38,3 +38,4 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-aurl]'))return
 // ===== تبسيط الرئيسية =====
 home=(b=>()=>b().replace('<h2>صلواتك هذا الأسبوع</h2>','<details class="fold"><summary>صلواتك هذا الأسبوع</summary>').replace('<h2>أوسمتك</h2>','</details><h2>أوسمتك</h2>'))(home);
 onhashchange=render;render();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(localStorage['n-dark']==null){document.documentElement.classList.add('tt');document.documentElement.classList.toggle('dark',e.matches);setTimeout(()=>document.documentElement.classList.remove('tt'),600)}});
