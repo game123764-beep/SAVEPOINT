@@ -79,5 +79,28 @@ const an=document.createElement('style');an.textContent=`
 #ov.show #modal{animation:spin .22s ease-out}
 .sqw{position:relative}.sqx{position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff1a;color:inherit;font-size:18px;cursor:pointer}.sqx[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.grid .game,#ov.show #modal{animation:none!important}}`;document.head.append(an);
+/* طريقة اللعب التعاوني (قائمة يدوية) */
+const CO={both:'It Takes Two;Split Fiction;A Way Out;Cuphead;Stardew Valley;Terraria;Portal 2;Borderlands 2;Borderlands 3;Diablo III;Diablo IV;Overcooked! 2;Unravel Two;Minecraft;Divinity: Original Sin 2;Baldur\'s Gate 3;Rocket League;Fall Guys;Children of Morta;Castle Crashers;Gears 5;Halo: The Master Chief Collection;Resident Evil 5;Far Cry 5',
+online:'Elden Ring;Monster Hunter: World;Monster Hunter Rise;Monster Hunter Wilds;Sea of Thieves;Deep Rock Galactic;Helldivers 2;Phasmophobia;Lethal Company;R.E.P.O.;PEAK;Valheim;Grounded;Raft;The Forest;Sons of the Forest;Destiny 2;Warframe;Back 4 Blood;Dying Light 2;Left 4 Dead 2',
+local:'Unpacking;Moving Out;Rayman Legends;Super Mario 3D World;Sackboy: A Big Adventure;Streets of Rage 4;Broforce'};
+const coop=g=>{for(const[k,l]of Object.entries(CO))if(l.split(';').some(n=>N(n)===N(g.name)))return k};
+const TXT={both:'تعاوني محلي (على الجهاز نفسه) وأونلاين',online:'تعاوني أونلاين',local:'تعاوني محلي على الجهاز نفسه'};
+const open2=openGame;openGame=function(g){open2(g);const c=coop(g),el=document.querySelector('#modal .dt');el&&el.insertAdjacentHTML('beforeend',`<div class="pm"><b>🎮 طريقة اللعب:</b> ${c?TXT[c]:isOnline(g)?'أونلاين':'لا توجد معلومة مؤكدة عن اللعب الجماعي'}</div>`)};
+
+/* فلاتر مرتبة، واحد فقط في كل مرة */
+const has_=re=>g=>re.test(g.genre+' '+g.name);
+const F=[['الكل',null],['👥 تعاوني',g=>!!coop(g)],['🛋️ Co-op محلي',g=>['local','both'].includes(coop(g))],['🌐 Co-op أونلاين',g=>['online','both'].includes(coop(g))],['رعب',has_(/رعب/)],['RPG',has_(/RPG|تقمص|أدوار/i)],['مغامرة وأكشن',has_(/أكشن|مغامر/)],['ألغاز',has_(/ألغاز/)],['رياضة وسباق',has_(/رياض|سباق/)],['إندي',has_(/إندي|مستقل/)]];
+let pick=null;const xf0=XF;XF=g=>xf0(g)&&(!pick||pick(g));
+const bar=document.createElement('div');bar.className='spf';
+F.forEach(([t],i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.i=i;if(!i)b.className='on';bar.append(b)});
+const mark=i=>bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+const sels=()=>['fSeries','fGenre','fPub','fStatus','fEra','fPlat','fTxt'].map($).filter(Boolean);
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;sels().forEach(x=>x.value='');const i=+b.dataset.i;pick=F[i][1];mark(i);draw()};
+document.addEventListener('change',e=>{const l=sels();if(!l.includes(e.target))return;l.forEach(x=>x!==e.target&&(x.value=''));pick=null;mark(e.target.value?-1:0)},true);
+const sec=$('chips').closest('.fp-sec');sec.style.display='none';sec.before(bar);
+const fs=document.createElement('style');fs.textContent=`#tot{display:none}
+.spf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.spf button{padding:8px 14px;border-radius:99px;border:1px solid #fff2;background:#ffffff0a;color:inherit;font:inherit;font-size:14px;cursor:pointer}.spf button.on{background:var(--ac);border-color:var(--ac);color:#111}
+.sels{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;overflow:visible!important}
+@media(min-width:900px){.spp{max-height:80vh!important;overflow-y:auto!important}}`;document.head.append(fs);sec.parentElement.classList.add('spp');
 refresh();
 })();
