@@ -4118,7 +4118,7 @@ let user={};try{user=JSON.parse(LS.gv2_user||"{}")}catch(e){}
 if(!LS.gv2_user){try{const old=JSON.parse(LS.myGameShelf||"null");if(Array.isArray(old))old.forEach(o=>{if(!o||!o.name)return;const u={};["status","owned","rating","final","notes"].forEach(f=>{if(o[f]!==""&&o[f]!=null&&o[f]!==false&&o[f]!=="لم أبدأ")u[f]=o[f]});if(/^data:image\/(png|jpe?g|webp)/.test(o.image||""))u.image=o.image;if(Object.keys(u).length)user[K(o.name)]=u})}catch(e){}}
 const saveU=()=>{try{LS.gv2_user=JSON.stringify(user)}catch(e){toast("تعذر الحفظ: مساحة المتصفح ممتلئة")}};
 for(const o in DUP){const a=K(o),b=K(DUP[o]);if(a!==b&&user[a]){user[b]=Object.assign({},user[a],user[b]);delete user[a]}}
-const U=g=>user[g.key]||{},st=g=>U(g).status||"لم أبدأ",own=g=>!!U(g).owned;
+const U=g=>user[g.key]||{},st=g=>U(g).status||"لم أبدأ",own=g=>!!(U(g).owned||U(g).later);
 function setU(g,p){user[g.key]=Object.assign(user[g.key]||{},p,{updated:Date.now()});saveU()}
 let cov={};try{cov=JSON.parse(LS.gv3_cov||"{}")}catch(e){}try{if(localStorage.gv_covv!=="3"){for(const k in cov){const g=byKey.get(k);if(g&&g.steam)delete cov[k]}localStorage.gv_covv="3";localStorage.removeItem("gv_unv")}}catch(e){}let ct;const saveC=()=>{clearTimeout(ct);ct=setTimeout(()=>{try{LS.gv3_cov=JSON.stringify(cov)}catch(e){}},600)};
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),1800)}
@@ -5686,5 +5686,6 @@ button,.chip{transition:scale .15s,background-color .25s,border-color .25s}butto
 </style>
 <script>(()=>{const h=$("hero");h.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||i.dataset.f)return;i.dataset.f=1;i.src=i.src.replace("library_hero.jpg","header.jpg")},true);
 h.querySelectorAll("img").forEach(i=>{if(i.complete&&!i.naturalWidth){i.dataset.f=1;i.src=i.src.replace("library_hero.jpg","header.jpg")}})})();</script>
+<script src="sp-plus.js"></script>
 </body>
 </html>
