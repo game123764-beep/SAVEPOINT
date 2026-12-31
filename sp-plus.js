@@ -79,26 +79,68 @@ const an=document.createElement('style');an.textContent=`
 #ov.show #modal{animation:spin .22s ease-out}
 .sqw{position:relative}.sqx{position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff1a;color:inherit;font-size:18px;cursor:pointer}.sqx[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.grid .game,#ov.show #modal{animation:none!important}}`;document.head.append(an);
+
+/* سلاسل وألعاب جديدة */
+`Sherlock Holmes|تحقيق وغموض|Sherlock Holmes: The Mystery of the Mummy;Sherlock Holmes: The Secret of the Silver Earring;Sherlock Holmes: The Awakened;Sherlock Holmes versus Arsène Lupin;Sherlock Holmes versus Jack the Ripper;The Testament of Sherlock Holmes;Sherlock Holmes: Crimes & Punishments;Sherlock Holmes: The Devil's Daughter;Sherlock Holmes: Chapter One
+Agatha Christie|تحقيق وغموض|Agatha Christie: And Then There Were None;Agatha Christie: Murder on the Orient Express;Agatha Christie: Evil Under the Sun;Agatha Christie: The ABC Murders;Agatha Christie - Hercule Poirot: The First Cases;Agatha Christie - Hercule Poirot: The London Case;Agatha Christie: Death on the Nile
+Ace Attorney|تحقيق وجريمة|Phoenix Wright: Ace Attorney;Ace Attorney: Justice for All;Ace Attorney: Trials and Tribulations;Apollo Justice: Ace Attorney;Ace Attorney: Dual Destinies;Ace Attorney: Spirit of Justice;The Great Ace Attorney Chronicles;Ace Attorney Investigations Collection
+Danganronpa|تحقيق وجريمة|Danganronpa: Trigger Happy Havoc;Danganronpa 2: Goodbye Despair;Danganronpa V3: Killing Harmony
+|تحقيق وجريمة|The Case of the Golden Idol;The Rise of the Golden Idol;Shadows of Doubt;Her Story;Telling Lies;Paradise Killer;L.A. Noire;The Sinking City
+Jackbox|بارتي|The Jackbox Party Pack;The Jackbox Party Pack 2;The Jackbox Party Pack 3;The Jackbox Party Pack 4;The Jackbox Party Pack 5;The Jackbox Party Pack 6;The Jackbox Party Pack 7;The Jackbox Party Pack 8;The Jackbox Party Pack 9;The Jackbox Party Pack 10
+|بارتي|Super Mario Party;Mario Party Superstars;Super Mario Party Jamboree;Fall Guys;Among Us;Gang Beasts;Human: Fall Flat;Pummel Party;Ultimate Chicken Horse;Overcooked! 2;Moving Out 2;Boomerang Fu;Stick Fight: The Game
+Resident Evil|رعب|Resident Evil;Resident Evil 2;Resident Evil 3: Nemesis;Resident Evil Code: Veronica;Resident Evil Zero;Resident Evil 4;Resident Evil 5;Resident Evil 6;Resident Evil Revelations;Resident Evil Revelations 2;Resident Evil 7: Biohazard;Resident Evil Village;Resident Evil Requiem
+Silent Hill|رعب|Silent Hill;Silent Hill 2;Silent Hill 3;Silent Hill 4: The Room;Silent Hill: Origins;Silent Hill: Homecoming;Silent Hill: Downpour;Silent Hill f
+Assassin's Creed|أكشن ومغامرة|Assassin's Creed;Assassin's Creed II;Assassin's Creed Brotherhood;Assassin's Creed Revelations;Assassin's Creed III;Assassin's Creed IV: Black Flag;Assassin's Creed Rogue;Assassin's Creed Unity;Assassin's Creed Syndicate;Assassin's Creed Origins;Assassin's Creed Odyssey;Assassin's Creed Valhalla;Assassin's Creed Mirage;Assassin's Creed Shadows
+|أكشن ومغامرة|Donkey Kong Bananza;Metroid Prime 4: Beyond;Battlefield 6;Borderlands 4;Dying Light: The Beast;Ninja Gaiden 4;The Outer Worlds 2;Kirby Air Riders;Nioh 3;Pragmata;Marathon;007 First Light;Saros`.split('\n').forEach(line=>{const[ser,gen,l]=line.split('|'),names=l.split(';'),have=ser&&names.map(key).find(g=>g&&g.series),sn=have?have.series:ser;
+ for(const n of names){const g=put(n,key(n)?undefined:'',{genre:gen,series:sn});if(sn&&!g.series){g.series=sn;g.hay+=' '+N(sn);g.hayc=g.hay.replace(/ /g,'')}if(gen==='بارتي')g.party=1;if(/تحقيق/.test(gen))g.crime=1}});
+
+/* دمج الإضافات، حذف ألعاب الموبايل والمكرر */
+const drop=g=>{const i=games.indexOf(g);if(i>-1){games.splice(i,1);byKey.delete(g.key)}};
+`The Witcher 3: Wild Hunt>The Witcher 3: Hearts of Stone>The Witcher 3: Blood and Wine
+BioShock Infinite>BioShock Infinite: Burial at Sea
+Warcraft III>Warcraft III: The Frozen Throne
+Mass Effect 2>Mass Effect 2: Lair of the Shadow Broker
+Mass Effect 3>Mass Effect 3: Citadel
+Horizon Zero Dawn>Horizon Zero Dawn: The Frozen Wilds
+Horizon Forbidden West>Horizon Forbidden West: Burning Shores
+The Last of Us>The Last of Us: Left Behind
+God of War Ragnarök>God of War Ragnarök: Valhalla
+Grand Theft Auto IV>Grand Theft Auto: The Ballad of Gay Tony>Grand Theft Auto: The Lost and Damned
+Red Dead Redemption>Red Dead Redemption: Undead Nightmare
+Anno 1800>Anno 1800: Land of Lions
+Alan Wake II>Alan Wake 2: Lake House>Alan Wake 2: Night Springs`.split('\n').forEach(line=>{const[base,...ds]=line.split('>'),b=key(base)||key(base+': Reign of Chaos');if(!b)return;for(const d of ds){const g=key(d);if(!g)continue;b.dlcs=[...new Set([...(b.dlcs||[]),d.replace(/^[^:]+: /,'')])];if(user[g.key]&&!user[b.key])user[b.key]=user[g.key];drop(g)}});
+"Epic Seven;Girls' Frontline;Arknights;Azur Lane;Fate/Grand Order;Raid: Shadow Legends;Summoners War;AFK Arena;Clash Royale;Clash of Clans;Brawl Stars;Candy Crush Saga;Subway Surfers;PUBG Mobile;Call of Duty: Mobile;Free Fire;Mobile Legends: Bang Bang;Honor of Kings;Pokémon GO".split(';').forEach(n=>{const g=key(n);g&&!own(g)&&drop(g)});
+const seenN=new Map();for(const g of[...games]){const k=N(g.name).replace(/ iii\b/g,' 3').replace(/ ii\b/g,' 2').replace(/ /g,''),o=seenN.get(k);if(!o)seenN.set(k,g);else if(!(g.y&&o.y&&g.y!==o.y))drop(own(g)&&!own(o)?o:g)}
+
+/* صورة تلقائية للعبة بلا غلاف */
+let CV={};try{CV=JSON.parse(localStorage.sp_cov||'{}')}catch(e){}for(const g of games)if(!g.cover&&CV[g.key])g.cover=CV[g.key];
+const open3=openGame;openGame=async function(g){open3(g);if(g.cover)return;try{const j=await(await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=any&gsrsearch='+encodeURIComponent(g.name+' video game'))).json(),w=Object.values(j.query.pages)[0],a=N(w.title.replace(/\(.*\)/,'')).trim(),n=N(g.name);if(!w.thumbnail||a!==n)return;g.cover=CV[g.key]=w.thumbnail.source;try{localStorage.sp_cov=JSON.stringify(CV)}catch(e){}refreshKeep();if(cur===g){const box=document.querySelector('#modal .mc, #modal .cover');if(box){box.style.background=`url("${g.cover}") center/cover`;box.style.color='transparent'}}}catch(e){}};
+
+/* حالة اللعب: أزرار بدل القائمة */
+const open4=openGame;openGame=function(g){open4(g);const f=$('fs');if(!f)return;const row=document.createElement('div');row.className='spf';
+ const paint=()=>row.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===f.value));
+ [...f.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;b.dataset.v=o.value;b.onclick=()=>{f.value=o.value;f.dispatchEvent(new Event('change',{bubbles:true}));paint()};row.append(b)});
+ f.after(row);f.style.display='none';paint();const own_=$('fo')?.closest('label');own_&&(own_.style.display='none')};
 /* طريقة اللعب التعاوني (قائمة يدوية) */
 const CO={both:'It Takes Two;Split Fiction;A Way Out;Cuphead;Stardew Valley;Terraria;Portal 2;Borderlands 2;Borderlands 3;Diablo III;Diablo IV;Overcooked! 2;Unravel Two;Minecraft;Divinity: Original Sin 2;Baldur\'s Gate 3;Rocket League;Fall Guys;Children of Morta;Castle Crashers;Gears 5;Halo: The Master Chief Collection;Resident Evil 5;Far Cry 5',
 online:'Elden Ring;Monster Hunter: World;Monster Hunter Rise;Monster Hunter Wilds;Sea of Thieves;Deep Rock Galactic;Helldivers 2;Phasmophobia;Lethal Company;R.E.P.O.;PEAK;Valheim;Grounded;Raft;The Forest;Sons of the Forest;Destiny 2;Warframe;Back 4 Blood;Dying Light 2;Left 4 Dead 2',
 local:'Unpacking;Moving Out;Rayman Legends;Super Mario 3D World;Sackboy: A Big Adventure;Streets of Rage 4;Broforce'};
 const coop=g=>{for(const[k,l]of Object.entries(CO))if(l.split(';').some(n=>N(n)===N(g.name)))return k};
 const TXT={both:'تعاوني محلي (على الجهاز نفسه) وأونلاين',online:'تعاوني أونلاين',local:'تعاوني محلي على الجهاز نفسه'};
-const open2=openGame;openGame=function(g){open2(g);const c=coop(g),el=document.querySelector('#modal .dt');el&&el.insertAdjacentHTML('beforeend',`<div class="pm"><b>🎮 طريقة اللعب:</b> ${c?TXT[c]:isOnline(g)?'أونلاين':'لا توجد معلومة مؤكدة عن اللعب الجماعي'}</div>`)};
+const open2=openGame;openGame=function(g){open2(g);const c=coop(g),el=document.querySelector('#modal .dt');el&&el.insertAdjacentHTML('beforeend',`<div class="pm"><b>🎮 طريقة اللعب:</b> ${c?TXT[c]:/أونلاين|جماعية/.test(g.genre||'')?'أونلاين':'لا توجد معلومة مؤكدة عن اللعب الجماعي'}</div>`)};
 
 /* فلاتر مرتبة، واحد فقط في كل مرة */
 const has_=re=>g=>re.test(g.genre+' '+g.name);
-const F=[['الكل',null],['👥 تعاوني',g=>!!coop(g)],['🛋️ Co-op محلي',g=>['local','both'].includes(coop(g))],['🌐 Co-op أونلاين',g=>['online','both'].includes(coop(g))],['رعب',has_(/رعب/)],['RPG',has_(/RPG|تقمص|أدوار/i)],['مغامرة وأكشن',has_(/أكشن|مغامر/)],['ألغاز',has_(/ألغاز/)],['رياضة وسباق',has_(/رياض|سباق/)],['إندي',has_(/إندي|مستقل/)]];
+const F=[['الكل',null],['👥 تعاوني',g=>!!coop(g)],['🛋️ Co-op محلي',g=>['local','both'].includes(coop(g))],['🌐 Co-op أونلاين',g=>['online','both'].includes(coop(g))],['رعب',has_(/رعب/)],['RPG',has_(/RPG|تقمص|أدوار/i)],['مغامرة وأكشن',has_(/أكشن|مغامر/)],['ألغاز',has_(/ألغاز/)],['رياضة وسباق',has_(/رياض|سباق/)],['إندي',has_(/إندي|مستقل/)],['🎉 بارتي',g=>!!g.party],['🔎 تحقيق وجريمة',g=>!!g.crime||/تحقيق|جريمة/.test(g.genre)]];
 let pick=null;const xf0=XF;XF=g=>xf0(g)&&(!pick||pick(g));
 const bar=document.createElement('div');bar.className='spf';
 F.forEach(([t],i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.i=i;if(!i)b.className='on';bar.append(b)});
 const mark=i=>bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
 const sels=()=>['fSeries','fGenre','fPub','fStatus','fEra','fPlat','fTxt'].map($).filter(Boolean);
-bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;sels().forEach(x=>x.value='');const i=+b.dataset.i;pick=F[i][1];mark(i);draw()};
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;sels().forEach(x=>x.value='');const i=+b.dataset.i;pick=F[i][1];mark(i);$('q').value='';draw()};
 document.addEventListener('change',e=>{const l=sels();if(!l.includes(e.target))return;l.forEach(x=>x!==e.target&&(x.value=''));pick=null;mark(e.target.value?-1:0)},true);
 const sec=$('chips').closest('.fp-sec');sec.style.display='none';sec.before(bar);
-const fs=document.createElement('style');fs.textContent=`#tot{display:none}
+const fs=document.createElement('style');fs.textContent=`.ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#07080bfa!important}html:has(.ov.show) .grid .game{scale:1!important;translate:none!important;transition:none!important}#tot{display:none}
 .spf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.spf button{padding:8px 14px;border-radius:99px;border:1px solid #fff2;background:#ffffff0a;color:inherit;font:inherit;font-size:14px;cursor:pointer}.spf button.on{background:var(--ac);border-color:var(--ac);color:#111}
 .sels{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;overflow:visible!important}
 @media(min-width:900px){.spp{max-height:80vh!important;overflow-y:auto!important}}`;document.head.append(fs);sec.parentElement.classList.add('spp');
