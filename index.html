@@ -4356,7 +4356,7 @@ async function srcSteam(g){
  if(!d)throw new Error("steam");
  const cdn=`https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/`;
  const img=[...(d.screenshots||[]).map(s=>({th:https(s.path_thumbnail||s.path_full),src:https(s.path_full)}))];
- const vid=(d.movies||[]).map(m=>({k:"mp4",src:https((m.mp4&&(m.mp4.max||m.mp4["480"]))||(m.webm&&(m.webm.max||m.webm["480"]))||""),th:https(m.thumbnail),t:m.name||"إعلان"})).filter(v=>v.src);
+ const vid=(d.movies||[]).map(m=>({k:"mp4",src:https((m.mp4&&(m.mp4["480"]||m.mp4.max))||(m.webm&&(m.webm["480"]||m.webm.max))||""),th:https(m.thumbnail),t:m.name||"إعلان"})).filter(v=>v.src);
  return{img,vid,cover:cdn+"library_600x900.jpg"}}
 
 /* ---------- PlayStation Store ---------- */

@@ -1,8 +1,10 @@
 (()=>{
 const IC={later:['ألعبها لاحقاً','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2'],owned:['ألعابي','M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM7 9.5v3M5.5 11h3M16 10h.01M18 12h.01']};
-const btns=g=>Object.entries(IC).map(([k,[t,d]])=>`<button type="button" data-l="${k}" class="${U(g)[k]?'on':''}" aria-pressed="${!!U(g)[k]}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join('');
-const card0=cardHtml;cardHtml=(g,mine)=>card0(g,mine).replace(/<button class="heart[\s\S]*?<\/button>/,()=>`<div class="qa">${btns(g)}</div>`);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qa button');if(!b)return;e.stopPropagation();e.preventDefault();const g=byKey.get(b.closest('.game').dataset.k),k=b.dataset.l;setU(g,{[k]:!U(g)[k]});document.querySelectorAll(`.game[data-k="${CSS.escape(g.key)}"] .qa`).forEach(q=>q.innerHTML=btns(g));stats();if(b.closest('#mGrid'))drawMine()},true);
+const WANT='أريد لعبها',has=(g,k)=>k==='later'?!!(U(g).later||st(g)===WANT):!!U(g)[k];
+const flip=(g,k)=>{const on=!has(g,k);setU(g,k==='later'?{later:on,status:on&&st(g)==='لم أبدأ'?WANT:!on&&st(g)===WANT?'لم أبدأ':st(g)}:{[k]:on});if($('fs'))$('fs').value=st(g)};
+const btns=g=>Object.entries(IC).map(([k,[t,d]])=>`<button type="button" data-l="${k}" class="${has(g,k)?'on':''}" aria-pressed="${has(g,k)}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join('');
+const card0=cardHtml;cardHtml=(g,mine)=>card0(g,mine).replace(/<button class="wl[\s\S]*?<\/button>/g,'').replace(/<button class="heart[\s\S]*?<\/button>/,()=>`<div class="qa">${btns(g)}</div>`);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qa button');if(!b)return;e.stopPropagation();e.preventDefault();const g=byKey.get(b.closest('.game').dataset.k),k=b.dataset.l;flip(g,k);document.querySelectorAll(`.game[data-k="${CSS.escape(g.key)}"] .qa`).forEach(q=>q.innerHTML=btns(g));stats();if(b.closest('#mGrid'))drawMine()},true);
 const css=document.createElement('style');css.textContent=`
 .grid .game,.grid .game:hover,.grid .game.tilt{transform:none!important;transition:translate .22s ease,scale .22s ease,box-shadow .22s,border-color .22s!important}
 .grid .game::after{display:none}.grid .game .cover img{transform:none!important}
@@ -38,8 +40,8 @@ const open0=openGame;
 openGame=function(g){save();open0(g);cur=g;
  const bar=document.createElement('div');bar.className='spb';
  bar.innerHTML=Object.entries(IC).map(([k,[t,d]])=>`<button type="button" data-l="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`).join('');
- const paint=()=>bar.querySelectorAll('button').forEach(b=>{const on=!!U(g)[b.dataset.l];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
- bar.onclick=e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;setU(g,{[k]:!U(g)[k]});if($('fo'))$('fo').checked=!!U(g).owned;paint();stats();drawMine()};
+ const paint=()=>bar.querySelectorAll('button').forEach(b=>{const on=has(g,b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ bar.onclick=e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;flip(g,k);if($('fo'))$('fo').checked=!!U(g).owned;paint();stats();drawMine()};
  paint();const h=document.querySelector('#modal .mh');h&&h.prepend(bar);
  const extra=(g.release?`<p><b>تاريخ الإصدار:</b> ${esc(g.release)}</p>`:'')+(g.dlcs?`<h3>الإضافات DLC</h3><ul>${g.dlcs.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:'');
  if(extra)document.querySelector('#modal .dt')?.insertAdjacentHTML('afterend',`<div class="xm">${extra}</div>`);
@@ -58,5 +60,24 @@ let ht;const seen=new Set();document.addEventListener('pointerover',e=>{const c=
 
 /* ملخص للألعاب الناقصة: الجملة الأولى فقط من ويكيبيديا العربية */
 const open1=openGame;openGame=async function(g){open1(g);if(g.description)return;try{const u='https://ar.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=1&gsrsearch='+encodeURIComponent(g.name+' لعبة فيديو');const j=await(await fetch(u)).json(),pg=Object.values(j.query.pages)[0];if(!/لعبة/.test(pg.extract))return;const t=N(pg.title),n=N(g.name);if(!t.includes(n)&&!n.includes(t))return;g.description=pg.extract;const el=document.querySelector('#modal .dt p');if(el&&cur===g)el.textContent=pg.extract}catch(e){}};
+/* الفيديو: اتصال مبكر وتحميل مسبق */
+for(const h of['video.cloudflare.steamstatic.com','video.akamai.steamstatic.com','www.youtube-nocookie.com','i.ytimg.com','www.dailymotion.com']){const l=document.createElement('link');l.rel='preconnect';l.href='https://'+h;document.head.append(l)}
+new MutationObserver(()=>document.querySelectorAll('#modal video,#gvview video').forEach(v=>{if(v.preload!=='auto')v.preload='auto'})).observe(document.body,{childList:true,subtree:true});
+
+/* البحث: تطبيع عربي، زر مسح، واختصار / */
+const q=$('q'),ar=t=>t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+q.addEventListener('input',()=>{const v=ar(q.value);if(v!==q.value)q.value=v;x.hidden=!v},true);
+const x=document.createElement('button');x.type='button';x.className='sqx';x.textContent='×';x.title='مسح البحث';x.hidden=!q.value;
+q.parentElement.classList.add('sqw');q.after(x);x.onclick=()=>{q.value='';x.hidden=true;q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()};
+q.enterKeyHint='search';q.addEventListener('keydown',e=>{if(e.key==='Escape')x.click();if(e.key==='Enter'){q.blur();$('grid').scrollIntoView({block:'start'})}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('ov').classList.contains('show')){e.preventDefault();q.focus()}});
+
+/* حركة سريعة: transform و opacity فقط */
+const an=document.createElement('style');an.textContent=`
+.grid .game{animation:spin .24s cubic-bezier(.2,.8,.2,1) backwards!important;animation-delay:calc(var(--d,0ms)/4)!important}
+@keyframes spin{from{opacity:0;transform:translateY(10px)}}
+#ov.show #modal{animation:spin .22s ease-out}
+.sqw{position:relative}.sqx{position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff1a;color:inherit;font-size:18px;cursor:pointer}.sqx[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.grid .game,#ov.show #modal{animation:none!important}}`;document.head.append(an);
 refresh();
 })();
