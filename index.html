@@ -153,7 +153,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom));overflow-x:hidden}b
 .hrnd{display:none}}
 
 /* ===== v13 ===== */
-html{scrollbar-gutter:stable;overflow-anchor:none}html:has(.ov.show){overflow:hidden}
+html{scrollbar-gutter:stable;overflow-anchor:none}
 body:before,body:after{display:none!important}
 #pgLib>.stats,#pgLib>.sub,.ov2,.game .cover:before{display:none!important}
 h1.pt{margin:18px 0 6px}
@@ -4118,7 +4118,7 @@ let user={};try{user=JSON.parse(LS.gv2_user||"{}")}catch(e){}
 if(!LS.gv2_user){try{const old=JSON.parse(LS.myGameShelf||"null");if(Array.isArray(old))old.forEach(o=>{if(!o||!o.name)return;const u={};["status","owned","rating","final","notes"].forEach(f=>{if(o[f]!==""&&o[f]!=null&&o[f]!==false&&o[f]!=="لم أبدأ")u[f]=o[f]});if(/^data:image\/(png|jpe?g|webp)/.test(o.image||""))u.image=o.image;if(Object.keys(u).length)user[K(o.name)]=u})}catch(e){}}
 const saveU=()=>{try{LS.gv2_user=JSON.stringify(user)}catch(e){toast("تعذر الحفظ: مساحة المتصفح ممتلئة")}};
 for(const o in DUP){const a=K(o),b=K(DUP[o]);if(a!==b&&user[a]){user[b]=Object.assign({},user[a],user[b]);delete user[a]}}
-const U=g=>user[g.key]||{},st=g=>U(g).status||"لم أبدأ",own=g=>!!(U(g).owned||U(g).later);
+const U=g=>user[g.key]||{},st=g=>U(g).status||"لم أبدأ",own=g=>!!U(g).owned;
 function setU(g,p){user[g.key]=Object.assign(user[g.key]||{},p,{updated:Date.now()});saveU()}
 let cov={};try{cov=JSON.parse(LS.gv3_cov||"{}")}catch(e){}try{if(localStorage.gv_covv!=="3"){for(const k in cov){const g=byKey.get(k);if(g&&g.steam)delete cov[k]}localStorage.gv_covv="3";localStorage.removeItem("gv_unv")}}catch(e){}let ct;const saveC=()=>{clearTimeout(ct);ct=setTimeout(()=>{try{LS.gv3_cov=JSON.stringify(cov)}catch(e){}},600)};
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),1800)}
@@ -4806,7 +4806,7 @@ $("tot").textContent=games.length+" لعبة";
 
 // ===== قائمتي: قوائم منفصلة (لا تُضاف أي لعبة تلقائياً) =====
 let mtab="own";
-const TABS=[["own","📦 ألعابي (أملكها)",g=>own(g)],["later","🕒 ألعبها لاحقاً",g=>st(g)==="أريد لعبها"],["play","🎮 ألعب الآن",g=>st(g)==="ألعب حالياً"],["done","🏆 تم التختيم",g=>st(g)==="تم التختيم"],["hold","⏸ متوقفة",g=>st(g)==="متوقفة"],["new","⏳ لم أبدأ",g=>own(g)&&st(g)==="لم أبدأ"]];
+const TABS=[["own","📦 ألعابي (أملكها)",g=>own(g)],["later","🕒 ألعبها لاحقاً",g=>!!U(g).later||st(g)==="أريد لعبها"],["play","🎮 ألعب الآن",g=>st(g)==="ألعب حالياً"],["done","🏆 تم التختيم",g=>st(g)==="تم التختيم"],["hold","⏸ متوقفة",g=>st(g)==="متوقفة"],["new","⏳ لم أبدأ",g=>own(g)&&st(g)==="لم أبدأ"]];
 const mt=document.createElement("div");mt.className="mq";mt.id="mtabs";$("mChips").before(mt);$("mChips").style.display="none";
 drawMine=function(){const q=N($("mq").value),T=TABS.find(t=>t[0]===mtab);
  mt.innerHTML=TABS.map(t=>`<button data-m="${t[0]}" class="${t[0]===mtab?"on":""}"><b>${games.filter(t[2]).length}</b>${t[1]}</button>`).join("");
@@ -5172,7 +5172,7 @@ html{overflow-anchor:auto!important;scroll-behavior:auto!important;scrollbar-gut
 
 /* ===== v37: زر الحفظ دائم الظهور + واجهة أوسع + تحسين الجوال ===== */
 .ov{z-index:100!important}
-html:has(.ov.show) .bnav,html:has(.ov.show) .up,html:has(.ov.show) #gvchk{display:none!important}
+html:has(.ov.show) #gvchk{display:none!important}
 .modal{display:block}
 .modal>.ma{position:sticky!important;bottom:0;z-index:30;display:flex;justify-content:flex-end;gap:10px;margin:0!important;padding:10px 22px calc(10px + env(safe-area-inset-bottom))!important;background:#12141af6;border-top:1px solid #ffffff1f;box-shadow:0 -12px 28px #000a}
 .modal>.ma .btn{min-height:44px;padding-inline:24px;font-weight:700}
@@ -5392,7 +5392,7 @@ const root=document.documentElement,topEl=document.querySelector(".top"),fbEl=$(
 })();
 /* ---------- 3) تحديث البطاقة مكانها بدل إعادة رسم القائمة (لا قفز للأعلى) ---------- */
 const mineTab=()=>{const b=document.querySelector("#mtabs button.on");return b?b.dataset.m:"own"};
-const TABP={own:g=>own(g),later:g=>st(g)==="أريد لعبها",play:g=>st(g)==="ألعب حالياً",done:g=>st(g)==="تم التختيم",hold:g=>st(g)==="متوقفة",new:g=>own(g)&&st(g)==="لم أبدأ"};
+const TABP={own:g=>own(g),later:g=>!!U(g).later||st(g)==="أريد لعبها",play:g=>st(g)==="ألعب حالياً",done:g=>st(g)==="تم التختيم",hold:g=>st(g)==="متوقفة",new:g=>own(g)&&st(g)==="لم أبدأ"};
 function patchCard(g){
  document.querySelectorAll('.game[data-k="'+g.key+'"]').forEach(el=>{
   const inMine=!!el.closest("#mGrid");
